@@ -28,7 +28,7 @@ class Config
      *
      * @throws InvalidArgumentException
      */
-    public function getAttributes($config, $container = '.tiny-slider-container'): string
+    public function getAttributes($config, string $container = '.tiny-slider-container'): string
     {
         $cache = new FilesystemAdapter(
             CacheListener::CACHE_NAMESPACE,
@@ -71,9 +71,6 @@ class Config
         return ' data-tiny-slider-config="' . htmlspecialchars(json_encode($configData), ENT_QUOTES, \Contao\Config::get('characterSet')) . '"';
     }
 
-    /**
-     * @return mixed[]
-     */
     public function createConfig($objConfig, $palette = 'default'): array
     {
         Controller::loadDataContainer('tl_tiny_slider_spread');
@@ -226,10 +223,8 @@ class Config
         return $this->getTinySliderCssClassFromModel($config) . ((string) $config->cssClass !== '' ? ' ' . $config->cssClass : '') . ' tiny-slider-uid-' . uniqid() . ' tiny-slider';
     }
 
-    /**
-     * @return TinySliderConfigModel
-     */
-    public function createSettings(array $data, TinySliderConfigModel $config)
+
+    public function createSettings(array $data, TinySliderConfigModel $config): TinySliderConfigModel
     {
         Controller::loadDataContainer('tl_tiny_slider_spread');
 

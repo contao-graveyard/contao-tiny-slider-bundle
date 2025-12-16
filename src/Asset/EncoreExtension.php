@@ -24,13 +24,13 @@ class EncoreExtension implements EncoreExtensionInterface
     public function getEntries(): array
     {
         return [
-            EncoreEntry::create('contao-tiny-slider-bundle', 'src/Resources/assets/js/contao-tiny-slider-bundle.js')
+            EncoreEntry::create('contao-tiny-slider-bundle', '/../../assets/bundles/contao/tiny-slider-bundle.js')
                 ->setRequiresCss(true)
                 ->addCssEntryToRemoveFromGlobals('tiny-slider')
                 ->addCssEntryToRemoveFromGlobals('contao-tiny-slider-bundle')
                 ->addJsEntryToRemoveFromGlobals('tiny-slider')
                 ->addJsEntryToRemoveFromGlobals('contao-tiny-slider-bundle'),
-            EncoreEntry::create('contao-tiny-slider-bundle-theme', 'src/Resources/assets/js/contao-tiny-slider-bundle-theme.js')
+            EncoreEntry::create('contao-tiny-slider-bundle-theme', '/../../assets/js/contao-tiny-slider-bundle-theme.js')
                 ->setRequiresCss(true),
         ];
     }

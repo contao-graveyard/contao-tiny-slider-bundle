@@ -28,7 +28,7 @@ class TinySliderSpread implements FrameworkAwareInterface
      *
      * @return array
      */
-    public function getGalleryTemplates()
+    public function getGalleryTemplates(): array
     {
         return Backend::getTemplateGroup('tiny_slider_gallery_');
     }
@@ -67,7 +67,7 @@ class TinySliderSpread implements FrameworkAwareInterface
         return $configs->fetchEach('title');
     }
 
-    public function getResponsiveConfigurations($dc)
+    public function getResponsiveConfigurations($dc): array
     {
         $options = [];
 

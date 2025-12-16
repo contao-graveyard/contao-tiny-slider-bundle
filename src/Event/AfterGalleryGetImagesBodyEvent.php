@@ -14,7 +14,7 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class AfterGalleryGetImagesBodyEvent extends Event
 {
-    public const NAME = 'huh.tiny_slider.after_gallery_get_images_body_event';
+    public const string NAME = 'huh.tiny_slider.after_gallery_get_images_body_event';
 
     public function __construct(
         protected array $body,

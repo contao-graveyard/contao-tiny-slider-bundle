@@ -13,7 +13,7 @@ use Symfony\Component\HttpKernel\CacheClearer\CacheClearerInterface;
 
 class CacheListener implements CacheClearerInterface
 {
-    public const CACHE_NAMESPACE = 'huh_tiny_slider';
+    public const string CACHE_NAMESPACE = 'huh_tiny_slider';
 
     public function __construct(
         private readonly ParameterBagInterface $parameterBag,

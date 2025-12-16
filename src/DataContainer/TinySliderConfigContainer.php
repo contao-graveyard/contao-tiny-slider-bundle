@@ -12,7 +12,7 @@ namespace HeimrichHannot\TinySliderBundle\DataContainer;
 
 class TinySliderConfigContainer
 {
-    public const TYPE_BASE = 'base';
+    public const string TYPE_BASE = 'base';
 
-    public const TYPE_RESPONSIVE = 'responsive';
+    public const string TYPE_RESPONSIVE = 'responsive';
 }

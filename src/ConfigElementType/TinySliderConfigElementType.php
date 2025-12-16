@@ -25,7 +25,7 @@ class TinySliderConfigElementType implements ConfigElementTypeInterface
     /**
      * @var TemplateUtil
      */
-    protected $templateUtil;
+    protected TemplateUtil $templateUtil;
 
     public function __construct(
         Environment $twig,

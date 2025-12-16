@@ -12,7 +12,7 @@ namespace HeimrichHannot\TinySliderBundle;
 
 class DcaFieldGenerator
 {
-    public static function addTinySliderConfigSelect(?array &$dca): void
+    public static function addTinySliderConfigSelect(array|null &$dca): void
     {
         $dca['fields']['tinySliderConfig'] = [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySliderConfig'],

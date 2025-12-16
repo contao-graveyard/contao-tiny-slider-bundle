@@ -20,6 +20,7 @@ use Twig\TwigFilter;
 
 class TinySliderExtension extends AbstractExtension implements ContainerAwareInterface
 {
+    // ToDo: Deprecated since Sf 6
     use ContainerAwareTrait;
 
     /**
@@ -28,7 +29,7 @@ class TinySliderExtension extends AbstractExtension implements ContainerAwareInt
      * @return array|TwigFilter[]
      */
     #[\Override]
-    public function getFilters()
+    public function getFilters(): array
     {
         return [
             new TwigFilter('tiny_slider_wrapper_class', $this->getWrapperClass(...)),
@@ -37,11 +38,11 @@ class TinySliderExtension extends AbstractExtension implements ContainerAwareInt
     }
 
     /**
-     * Get tiny slider wrapper css class for given tiny slider config.
+     * Get tiny slider wrapper CSS class for given tiny slider config.
      *
-     * @param int $config Tiny slider config id
+     * @param int|null $config Tiny slider config id
      *
-     * @return string Wrapper css class
+     * @return string Wrapper CSS class
      */
     public function getWrapperClass(int|null $config = null): string
     {

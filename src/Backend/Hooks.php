@@ -22,9 +22,9 @@ class Hooks extends Controller
      *
      * @param string $strName
      *
-     * @return bool false if Datacontainer not supported
+     * @return bool|null false if Data container is not supported
      */
-    public function loadDataContainerHook($strName): bool|null
+    public function loadDataContainerHook(string $strName): bool|null
     {
         Controller::loadDataContainer(self::$strSpreadDca);
 

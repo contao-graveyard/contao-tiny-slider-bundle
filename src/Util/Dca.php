@@ -15,9 +15,6 @@ use Contao\StringUtil;
 
 class Dca
 {
-    /**
-     * @return mixed[]
-     */
     public function getPaletteFields($strPalette, array $dc, $table = 'tl_tiny_slider_spread', $type = 'palettes'): array
     {
         Controller::loadDataContainer($table);
@@ -63,6 +60,7 @@ class Dca
             }
 
             // Unset a box if it does not contain any fields
+            // ToDo: $k and $eCount are undefined
             if (\count($boxes[$k]) < $eCount) {
                 unset($boxes[$k]);
             }
