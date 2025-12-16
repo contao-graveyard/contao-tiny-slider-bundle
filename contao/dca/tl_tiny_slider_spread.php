@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2021 Heimrich & Hannot GmbH
  *
  * @license LGPL-3.0-or-later
  */
-
+use Contao\DataContainer;
+use Contao\System;
 use HeimrichHannot\TinySliderBundle\DataContainer\TinySliderSpreadContainer;
 
 // reusable palettes extension for tl_news, tl_content, tl_module etc
@@ -16,7 +19,7 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
         TinySliderSpreadContainer::PALETTE_DEFAULT => '{tiny_slider_legend},addTinySlider;',
         TinySliderSpreadContainer::PALETTE_PRESETCONFIG => '{tiny_slider_config},tinySliderConfig;',
         TinySliderSpreadContainer::PALETTE_GALLERY => '{tiny_slider_gallery},addGallery;',
-        TinySliderSpreadContainer::PALETTE_CONTENT => '{type_legend},type,headline;{tiny_slider_config},tinySliderConfig;{source_legend},multiSRC,sortBy,useHomeDir;{image_legend},size,fullsize,numberOfItems;{template_legend:hide},tinySliderGalleryTpl,customTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID,space;{invisible_legend:hide},invisible,start,stop',
+        TinySliderSpreadContainer::PALETTE_CONTENT => '{type_legend},type,headline;{tiny_slider_config},tinySliderConfig;{source_legend},multiSRC,sortBy,useHomeDir;{image_legend},size,fullsize,numberOfItems;{template_legend:collapsed},tinySliderGalleryTpl,customTpl;{protected_legend:collapsed},protected;{expert_legend:collapsed},guests,cssID,space;{invisible_legend:collapsed},invisible,start,stop',
         TinySliderSpreadContainer::PALETTE_CONFIG_RESPONSIVE => '{tiny_slider_config},tinySlider_items,tinySlider_slideBy,tinySlider_speed,tinySlider_autoHeight,tinySlider_fixedWidth,tinySlider_edgePadding,tinySlider_gutter,tinySlider_center,tinySlider_controls,tinySlider_controlsTextPrev,tinySlider_controlsTextNext,tinySlider_nav,tinySlider_displayPageNumber,tinySlider_autoplay,tinySlider_autoplayHoverPause,tinySlider_autoplayResetOnVisibility,tinySlider_autoplayTextStart,tinySlider_autoplayTextStop,tinySlider_autoplayTimeout,tinySlider_touch,tinySlider_mouseDrag,tinySlider_arrowKeys,tinySlider_disable,tinySlider_skipInit,tinySlider_startIndex, tinySlider_enhanceAccessibility;',
     ],
     'subpalettes' => [
@@ -90,7 +93,9 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'options_callback' => ['huh.tiny_slider.backend.tiny_slider_spread', 'getBaseConfigurations'],
             'sql' => "int(10) unsigned NOT NULL default '0'",
-            'eval' => ['tl_class' => 'w50'],
+            'eval' => [
+                'tl_class' => 'w50',
+            ],
             'wizard' => [
                 ['huh.tiny_slider.backend.tiny_slider_spread', 'editTinySliderConfig'],
             ],
@@ -118,7 +123,13 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySliderMultiSRC'],
             'exclude' => true,
             'inputType' => 'fileTree',
-            'eval' => ['multiple' => true, 'fieldType' => 'checkbox', 'orderField' => 'tinySliderOrderSRC', 'files' => true, 'mandatory' => true],
+            'eval' => [
+                'multiple' => true,
+                'fieldType' => 'checkbox',
+                'orderField' => 'tinySliderOrderSRC',
+                'files' => true,
+                'mandatory' => true,
+            ],
             'sql' => 'blob NULL',
             'load_callback' => [
                 ['tl_content', 'setMultiSrcFlags'],
@@ -134,39 +145,54 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'inputType' => 'select',
             'options' => ['custom', 'name_asc', 'name_desc', 'date_asc', 'date_desc', 'random'],
             'reference' => &$GLOBALS['TL_LANG']['tl_content'],
-            'eval' => ['tl_class' => 'w50', 'includeBlankOption' => true, 'mandatory' => true],
+            'eval' => [
+                'tl_class' => 'w50',
+                'includeBlankOption' => true,
+                'mandatory' => true,
+            ],
             'sql' => "varchar(32) NOT NULL default ''",
         ],
         'tinySliderUseHomeDir' => [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySliderUseHomeDir'],
             'exclude' => true,
             'inputType' => 'checkbox',
-            'eval' => ['tl_class' => 'w50'],
+            'eval' => [
+                'tl_class' => 'w50',
+            ],
             'sql' => "char(1) NOT NULL default ''",
         ],
         'tinySliderSize' => [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySliderSize'],
             'exclude' => true,
             'inputType' => 'imageSize',
-            'options_callback' => function () {
-                return System::getContainer()->get('contao.image.image_sizes')->getAllOptions();
-            },
+            'options_callback' => static fn () => System::getContainer()->get('contao.image.sizes')->getAllOptions(),
             'reference' => &$GLOBALS['TL_LANG']['MSC'],
-            'eval' => ['rgxp' => 'natural', 'includeBlankOption' => true, 'nospace' => true, 'helpwizard' => true, 'tl_class' => 'w50'],
+            'eval' => [
+                'rgxp' => 'natural',
+                'includeBlankOption' => true,
+                'nospace' => true,
+                'helpwizard' => true,
+                'tl_class' => 'w50',
+            ],
             'sql' => "varchar(64) NOT NULL default ''",
         ],
         'tinySliderFullsize' => [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySliderFullsize'],
             'exclude' => true,
             'inputType' => 'checkbox',
-            'eval' => ['tl_class' => 'w50 m12'],
+            'eval' => [
+                'tl_class' => 'w50 m12',
+            ],
             'sql' => "char(1) NOT NULL default ''",
         ],
         'tinySliderNumberOfItems' => [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySliderNumberOfItems'],
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['rgxp' => 'natural', 'tl_class' => 'w50'],
+            'eval' => [
+                'rgxp' => 'natural',
+                'tl_class' => 'w50',
+            ],
             'sql' => "smallint(5) unsigned NOT NULL default '0'",
         ],
         'tinySliderCustomTpl' => [
@@ -174,7 +200,11 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'inputType' => 'select',
             'options_callback' => [TinySliderSpreadContainer::class, 'onTinySliderCustomTplOptionsCallback'],
-            'eval' => ['includeBlankOption' => true, 'chosen' => true, 'tl_class' => 'w50'],
+            'eval' => [
+                'includeBlankOption' => true,
+                'chosen' => true,
+                'tl_class' => 'w50',
+            ],
             'sql' => "varchar(64) NOT NULL default ''",
         ],
         'tinySliderGalleryTpl' => [
@@ -183,7 +213,9 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'inputType' => 'select',
             'default' => 'tiny_slider_gallery_default',
             'options_callback' => ['huh.tiny_slider.backend.tiny_slider_spread', 'getGalleryTemplates'],
-            'eval' => ['tl_class' => 'w50'],
+            'eval' => [
+                'tl_class' => 'w50',
+            ],
             'sql' => "varchar(64) NOT NULL default ''",
         ],
         // END: Gallery fields
@@ -311,10 +343,16 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'inputType' => 'select',
             'default' => 'huh.tiny_slider.prev.default',
-            'options_callback' => function (DataContainer $dc) {
-                return \Contao\System::getContainer()->get('huh.utils.choice.message')->getCachedChoices('huh.tiny_slider.prev');
-            },
-            'eval' => ['chosen' => true, 'maxlength' => 128, 'includeBlankOption' => true, 'tl_class' => 'w50', 'tinySliderArray' => ['controlsText' => 0]],
+            'options_callback' => static fn (DataContainer $dc) => System::getContainer()->get('huh.utils.choice.message')->getCachedChoices('huh.tiny_slider.prev'),
+            'eval' => [
+                'chosen' => true,
+                'maxlength' => 128,
+                'includeBlankOption' => true,
+                'tl_class' => 'w50',
+                'tinySliderArray' => [
+                    'controlsText' => 0,
+                ],
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_controlsTextNext' => [
@@ -322,31 +360,49 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'default' => 'huh.tiny_slider.next.default',
             'inputType' => 'select',
-            'options_callback' => function (DataContainer $dc) {
-                return \Contao\System::getContainer()->get('huh.utils.choice.message')->getCachedChoices('huh.tiny_slider.next');
-            },
-            'eval' => ['chosen' => true, 'maxlength' => 128, 'includeBlankOption' => true, 'tl_class' => 'w50', 'tinySliderArray' => ['controlsText' => 1]],
+            'options_callback' => static fn (DataContainer $dc) => System::getContainer()->get('huh.utils.choice.message')->getCachedChoices('huh.tiny_slider.next'),
+            'eval' => [
+                'chosen' => true,
+                'maxlength' => 128,
+                'includeBlankOption' => true,
+                'tl_class' => 'w50',
+                'tinySliderArray' => [
+                    'controlsText' => 1,
+                ],
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_controlsContainer' => [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySlider_controlsContainer'],
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['maxlength' => 128, 'tl_class' => 'w50', 'allowHtml' => true],
+            'eval' => [
+                'maxlength' => 128,
+                'tl_class' => 'w50',
+                'allowHtml' => true,
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_prevButton' => [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySlider_prevButton'],
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['maxlength' => 128, 'tl_class' => 'w50', 'allowHtml' => true],
+            'eval' => [
+                'maxlength' => 128,
+                'tl_class' => 'w50',
+                'allowHtml' => true,
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_nextButton' => [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySlider_nextButton'],
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['maxlength' => 128, 'tl_class' => 'w50', 'allowHtml' => true],
+            'eval' => [
+                'maxlength' => 128,
+                'tl_class' => 'w50',
+                'allowHtml' => true,
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_nav' => [
@@ -374,7 +430,11 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySlider_navContainer'],
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['maxlength' => 128, 'tl_class' => 'w50', 'allowHtml' => true],
+            'eval' => [
+                'maxlength' => 128,
+                'tl_class' => 'w50',
+                'allowHtml' => true,
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_navAsThumbnails' => [
@@ -453,10 +513,16 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'inputType' => 'select',
             'default' => 'huh.tiny_slider.start.default',
-            'options_callback' => function (DataContainer $dc) {
-                return \Contao\System::getContainer()->get('huh.utils.choice.message')->getCachedChoices('huh.tiny_slider.start');
-            },
-            'eval' => ['chosen' => true, 'maxlength' => 128, 'includeBlankOption' => true, 'tl_class' => 'w50', 'tinySliderArray' => ['autoplayText' => 0]],
+            'options_callback' => static fn (DataContainer $dc) => System::getContainer()->get('huh.utils.choice.message')->getCachedChoices('huh.tiny_slider.start'),
+            'eval' => [
+                'chosen' => true,
+                'maxlength' => 128,
+                'includeBlankOption' => true,
+                'tl_class' => 'w50',
+                'tinySliderArray' => [
+                    'autoplayText' => 0,
+                ],
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_autoplayTextStop' => [
@@ -464,10 +530,16 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'default' => 'huh.tiny_slider.stop.default',
             'inputType' => 'select',
-            'options_callback' => function (DataContainer $dc) {
-                return \Contao\System::getContainer()->get('huh.utils.choice.message')->getCachedChoices('huh.tiny_slider.stop');
-            },
-            'eval' => ['chosen' => true, 'maxlength' => 128, 'includeBlankOption' => true, 'tl_class' => 'w50', 'tinySliderArray' => ['autoplayText' => 1]],
+            'options_callback' => static fn (DataContainer $dc) => System::getContainer()->get('huh.utils.choice.message')->getCachedChoices('huh.tiny_slider.stop'),
+            'eval' => [
+                'chosen' => true,
+                'maxlength' => 128,
+                'includeBlankOption' => true,
+                'tl_class' => 'w50',
+                'tinySliderArray' => [
+                    'autoplayText' => 1,
+                ],
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_autoplayHoverPause' => [
@@ -483,7 +555,11 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySlider_autoplayButton'],
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['maxlength' => 128, 'tl_class' => 'clr w50', 'allowHtml' => true],
+            'eval' => [
+                'maxlength' => 128,
+                'tl_class' => 'clr w50',
+                'allowHtml' => true,
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_autoplayButtonOutput' => [
@@ -511,7 +587,11 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'default' => 'tns-fadeIn',
             'inputType' => 'text',
-            'eval' => ['maxlength' => 128, 'tl_class' => 'clr w50', 'allowHtml' => true],
+            'eval' => [
+                'maxlength' => 128,
+                'tl_class' => 'clr w50',
+                'allowHtml' => true,
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_animateOut' => [
@@ -519,7 +599,10 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'default' => 'tns-fadeIn',
             'inputType' => 'text',
-            'eval' => ['maxlength' => 128, 'tl_class' => 'w50'],
+            'eval' => [
+                'maxlength' => 128,
+                'tl_class' => 'w50',
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_animateNormal' => [
@@ -527,7 +610,10 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'default' => 'tns-normal',
             'inputType' => 'text',
-            'eval' => ['maxlength' => 128, 'tl_class' => 'w50'],
+            'eval' => [
+                'maxlength' => 128,
+                'tl_class' => 'w50',
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_animateDelay' => [
@@ -615,7 +701,11 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'exclude' => true,
             'default' => '.tns-lazy-img',
             'inputType' => 'text',
-            'eval' => ['maxlength' => 128, 'tl_class' => 'w50', 'allowHtml' => true],
+            'eval' => [
+                'maxlength' => 128,
+                'tl_class' => 'w50',
+                'allowHtml' => true,
+            ],
             'sql' => "varchar(128) NOT NULL default ''",
         ],
         'tinySlider_touch' => [
@@ -751,7 +841,10 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_spread'] = [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['cssClass'],
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['maxlength' => 255, 'tl_class' => 'w50'],
+            'eval' => [
+                'maxlength' => 255,
+                'tl_class' => 'w50',
+            ],
             'sql' => "varchar(255) NOT NULL default ''",
         ],
         // Accessibility option

@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 $GLOBALS['TL_LANG']['CTE']['tiny-slider']                      = 'Tiny-Slider';
 $GLOBALS['TL_LANG']['CTE']['tiny-slider-gallery'][0]           = 'Bilder-Slider';
 $GLOBALS['TL_LANG']['CTE']['tiny-slider-gallery'][1]           = 'Erstellt einen Bilder-Slider.';

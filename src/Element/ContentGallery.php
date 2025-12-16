@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2021 Heimrich & Hannot GmbH
  *
@@ -29,6 +31,7 @@ class ContentGallery extends \Contao\ContentGallery
      *
      * @return string
      */
+    #[\Override]
     public function generate()
     {
         // show gallery instead of tidy slider in backend mode
@@ -48,7 +51,7 @@ class ContentGallery extends \Contao\ContentGallery
 
         $tinyConfigModel = System::getContainer()->get('contao.framework')->getAdapter(TinySliderConfigModel::class);
 
-        if (null === ($config = $tinyConfigModel->findByPk($this->tinySliderConfig))) {
+        if (null === ($config = $tinyConfigModel->findById($this->tinySliderConfig))) {
             return '';
         }
 
@@ -66,7 +69,7 @@ class ContentGallery extends \Contao\ContentGallery
 
         $gallery = new Gallery(System::getContainer()->get(Config::class)->createSettings($this->arrData, $config));
 
-        $this->Template->class .= ' '.System::getContainer()->get(Config::class)->getCssClass($config);
+        $this->Template->class .= ' ' . System::getContainer()->get(Config::class)->getCssClass($config);
         $this->Template->attributes .= System::getContainer()->get(Config::class)->getAttributes($config);
         $this->Template->images = $gallery->getImages();
 

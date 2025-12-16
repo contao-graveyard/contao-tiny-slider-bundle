@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2021 Heimrich & Hannot GmbH
  *
@@ -17,24 +19,11 @@ use Terminal42\ServiceAnnotationBundle\Annotation\ServiceTag;
 
 class ListBeforeRenderListener
 {
-    /**
-     * @var ContaoFramework
-     */
-    private $contaoFramework;
-    /**
-     * @var Config
-     */
-    private $configUtil;
-    /**
-     * @var FrontendAssets
-     */
-    private $frontendAssets;
-
-    public function __construct(ContaoFramework $contaoFramework, Config $configUtil, FrontendAssets $frontendAssets)
-    {
-        $this->contaoFramework = $contaoFramework;
-        $this->configUtil = $configUtil;
-        $this->frontendAssets = $frontendAssets;
+    public function __construct(
+        private readonly ContaoFramework $contaoFramework,
+        private readonly Config $configUtil,
+        private readonly FrontendAssets $frontendAssets,
+    ) {
     }
 
     /**
@@ -48,7 +37,7 @@ class ListBeforeRenderListener
         /** @var TinySliderConfigModel $tinyConfigModel */
         $tinyConfigModel = $this->contaoFramework->getAdapter(TinySliderConfigModel::class);
 
-        if ($listConfig->addTinySlider && null !== ($config = $tinyConfigModel->findByPk($listConfig->tinySliderConfig))) {
+        if ($listConfig->addTinySlider && null !== ($config = $tinyConfigModel->findById($listConfig->tinySliderConfig))) {
             $dataAttributes = $templateData['dataAttributes'] ?: '';
             $dataAttributes .= $this->configUtil->getAttributes($config);
             $templateData['wrapperClass'] = $this->configUtil->getCssClass($config);

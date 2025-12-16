@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $lang = &$GLOBALS['TL_LANG']['tl_list_config'];
 
 /**

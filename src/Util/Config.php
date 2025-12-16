@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2022 Heimrich & Hannot GmbH
  *
@@ -14,6 +16,7 @@ use Contao\System;
 use HeimrichHannot\TinySliderBundle\Asset\FrontendAssets;
 use HeimrichHannot\TinySliderBundle\EventListener\CacheListener;
 use HeimrichHannot\TinySliderBundle\Model\TinySliderConfigModel;
+use Psr\Cache\InvalidArgumentException;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 
 class Config
@@ -21,29 +24,28 @@ class Config
     /**
      * Get tiny slider attributes from config model or config model id.
      *
-     * @param $config
      * @param string $container Selector of the tiny slider container
      *
-     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public function getAttributes($config, $container = '.tiny-slider-container'): string
     {
         $cache = new FilesystemAdapter(
             CacheListener::CACHE_NAMESPACE,
             0,
-            System::getContainer()->get('kernel')->getCacheDir()
+            System::getContainer()->get('kernel')->getCacheDir(),
         );
-        $cacheItem = $cache->getItem(CacheListener::getCacheKey((int)(is_numeric($config) ? $config : $config->id)));
+        $cacheItem = $cache->getItem(CacheListener::getCacheKey((int) (is_numeric($config) ? $config : $config->id)));
         $configData = $cacheItem->get();
 
-        if (true === System::getContainer()->getParameter('kernel.debug') || !$cacheItem->isHit() || empty($configData)) {
+        if (System::getContainer()->getParameter('kernel.debug') === true || !$cacheItem->isHit() || empty($configData)) {
             if (is_numeric($config)) {
                 /** @var TinySliderConfigModel $adapter */
                 $adapter = System::getContainer()->get('contao.framework')->getAdapter(TinySliderConfigModel::class);
-                $config = $adapter->findByPk((int) $config);
+                $config = $adapter->findById((int) $config);
             }
 
-            if (null === $config) {
+            if ($config === null) {
                 return '';
             }
 
@@ -66,16 +68,16 @@ class Config
 
         $configData['container'] = $container;
 
-        $attributes = ' data-tiny-slider-config="'.htmlspecialchars(json_encode($configData), \ENT_QUOTES, \Contao\Config::get('characterSet')).'"';
-
-        return $attributes;
+        return ' data-tiny-slider-config="' . htmlspecialchars(json_encode($configData), ENT_QUOTES, \Contao\Config::get('characterSet')) . '"';
     }
 
-    public function createConfig($objConfig, $palette = 'default')
+    /**
+     * @return mixed[]
+     */
+    public function createConfig($objConfig, $palette = 'default'): array
     {
         Controller::loadDataContainer('tl_tiny_slider_spread');
 
-        /** @var TinySliderConfigModel $modelAdapter */
         $configModelAdapter = System::getContainer()->get('contao.framework')->getAdapter(TinySliderConfigModel::class);
 
         $arrConfig = [];
@@ -86,13 +88,13 @@ class Config
         $fields = System::getContainer()->get('huh.tiny_slider.util.dca')->getPaletteFields(
             $palette,
             $GLOBALS['TL_DCA']['tl_tiny_slider_spread'],
-            'tl_tiny_slider_config'
+            'tl_tiny_slider_config',
         );
 
         $data = array_intersect_key($objConfig->row(), $fields);
 
         foreach ($data as $key => $value) {
-            if (false === strstr($key, 'tinySlider_')) {
+            if (!str_contains((string) $key, 'tinySlider_')) {
                 continue;
             }
 
@@ -102,33 +104,33 @@ class Config
 
             $arrData = $GLOBALS['TL_DCA']['tl_tiny_slider_spread']['fields'][$key];
 
-            $tinySliderKey = substr($key, \strlen('tinySlider_')); // trim tinySlider_ prefix
+            $tinySliderKey = substr((string) $key, \strlen('tinySlider_')); // trim tinySlider_ prefix
 
-            if (isset($arrData['eval']['rgxp']) && 'digit' == $arrData['eval']['rgxp']) {
+            if (isset($arrData['eval']['rgxp']) && $arrData['eval']['rgxp'] === 'digit') {
                 $value = (int) $value;
             }
 
-            if ('checkbox' == $arrData['inputType'] && !isset($arrData['eval']['multiple'])) {
-                $value = (bool) filter_var($value, \FILTER_VALIDATE_BOOLEAN);
+            if ($arrData['inputType'] === 'checkbox' && !isset($arrData['eval']['multiple'])) {
+                $value = filter_var($value, FILTER_VALIDATE_BOOLEAN);
             }
 
             if (\is_string($value) && isset($messages[$value])) {
                 $value = System::getContainer()->get('translator')->trans($value);
             }
 
-            if (isset($arrData['eval']['tinySliderArray']) && '' != $value) {
+            if (isset($arrData['eval']['tinySliderArray']) && $value !== '') {
                 $arrayKey = key($arrData['eval']['tinySliderArray']);
                 $arrConfig[$arrayKey][$arrData['eval']['tinySliderArray'][$arrayKey]] = $value;
 
                 continue;
             }
 
-            if ((isset($arrData['eval']['multiple']) && $arrData['eval']['multiple']) || 'multiColumnEditor' == $arrData['inputType']) {
+            if ((isset($arrData['eval']['multiple']) && $arrData['eval']['multiple']) || $arrData['inputType'] === 'multiColumnEditor') {
                 $value = StringUtil::deserialize($value, true);
             }
 
             // check type as well, otherwise
-            if ('' === $value) {
+            if ($value === '') {
                 continue;
             }
 
@@ -139,32 +141,31 @@ class Config
 
         $arrResponsive = [];
 
-        if ('responsive' !== $palette && isset($arrConfig['responsive'])) {
+        if ($palette !== 'responsive' && isset($arrConfig['responsive'])) {
             $value = $arrConfig['responsive'];
 
             // sort by breakpoint asc in order to maintain mobile first
-            usort($value, function ($a, $b) {
-                return $a['breakpoint'] <=> $b['breakpoint'];
-            });
+            usort($value, static fn (array $a, array $b): int => $a['breakpoint'] <=> $b['breakpoint']);
 
             foreach ($value as $config) {
                 if (empty($config['configuration'])) {
                     continue;
                 }
 
-                $objResponsiveConfig = $configModelAdapter->findByPk($config['configuration']);
+                $objResponsiveConfig = $configModelAdapter->findById($config['configuration']);
 
-                if (null === $objResponsiveConfig) {
+                if ($objResponsiveConfig === null) {
                     continue;
                 }
 
                 $responsiveConfig = $this->createConfig($objResponsiveConfig, 'responsive');
 
                 // only add differences between parent config or previous breakpoint responsive config
-                if (empty($arrResponsive)) {
-                    $intersectArr = array_map('unserialize', array_intersect(array_map('serialize', $responsiveConfig), array_map('serialize', $arrConfig)));
+                if ($arrResponsive === []) {
+                    $intersectArr = array_map(unserialize(...), array_intersect(array_map(serialize(...), $responsiveConfig), array_map(serialize(...), $arrConfig)));
                     $arrResponsive[$config['breakpoint']] = array_merge($intersectArr, $responsiveConfig);
-                } else {
+                }
+                else {
                     $prevResponsiveConfig = end($arrResponsive);
                     $arrResponsive[$config['breakpoint']] = array_merge($prevResponsiveConfig, $responsiveConfig);
                 }
@@ -175,31 +176,31 @@ class Config
             unset($arrConfig['responsive']);
         }
 
-        if (!empty($arrResponsive)) {
+        if ($arrResponsive !== []) {
             $arrConfig['responsive'] = $arrResponsive;
         }
 
         return $arrConfig;
     }
 
-    public function getTinySliderContainerSelectorFromModel($objConfig)
+    public function getTinySliderContainerSelectorFromModel($objConfig): string
     {
-        return '.'.$this->getTinySliderCssClassFromModel($objConfig).' .tiny-slider-container';
+        return '.' . $this->getTinySliderCssClassFromModel($objConfig) . ' .tiny-slider-container';
     }
 
-    public function getTinySliderCssClassFromModel($objConfig)
+    public function getTinySliderCssClassFromModel($objConfig): string
     {
         $strClass = $this->stripNamespaceFromClassName($objConfig);
 
-        return 'tiny-slider-'.substr(md5($strClass.'_'.$objConfig->id), 0, 6);
+        return 'tiny-slider-' . substr(md5($strClass . '_' . $objConfig->id), 0, 6);
     }
 
-    public function stripNamespaceFromClassName($obj)
+    public function stripNamespaceFromClassName($obj): string
     {
-        $classname = \get_class($obj);
+        $classname = $obj::class;
 
         if (preg_match('@\\\\([\w]+)$@', $classname, $matches)) {
-            $classname = $matches[1];
+            return $matches[1];
         }
 
         return $classname;
@@ -215,14 +216,14 @@ class Config
         if (is_numeric($config)) {
             /** @var TinySliderConfigModel $adapter */
             $adapter = System::getContainer()->get('contao.framework')->getAdapter(TinySliderConfigModel::class);
-            $config = $adapter->findByPk((int) $config);
+            $config = $adapter->findById((int) $config);
         }
 
-        if (null === $config) {
+        if ($config === null) {
             return '';
         }
 
-        return $this->getTinySliderCssClassFromModel($config).(\strlen($config->cssClass) > 0 ? ' '.$config->cssClass : '').' tiny-slider-uid-'.uniqid().' tiny-slider';
+        return $this->getTinySliderCssClassFromModel($config) . ((string) $config->cssClass !== '' ? ' ' . $config->cssClass : '') . ' tiny-slider-uid-' . uniqid() . ' tiny-slider';
     }
 
     /**
@@ -235,13 +236,13 @@ class Config
         $settings = $config;
 
         foreach ($data as $key => $value) {
-            if ('tinySlider' != substr($key, 0, 10)) {
+            if (!str_starts_with((string) $key, 'tinySlider')) {
                 continue;
             }
 
             $data = &$GLOBALS['TL_DCA']['tl_tiny_slider_spread']['fields'][$key];
 
-            if ((isset($data['eval']['multiple']) && $data['eval']['multiple']) || 'tinySliderOrderSRC' == $key) {
+            if ((isset($data['eval']['multiple']) && $data['eval']['multiple']) || $key === 'tinySliderOrderSRC') {
                 $value = StringUtil::deserialize($value, true);
             }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2023 Heimrich & Hannot GmbH
  *
@@ -14,17 +16,11 @@ use HeimrichHannot\TinySliderBundle\ContaoTinySliderBundle;
 
 class EncoreExtension implements EncoreExtensionInterface
 {
-    /**
-     * {@inheritDoc}
-     */
     public function getBundle(): string
     {
         return ContaoTinySliderBundle::class;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     public function getEntries(): array
     {
         return [

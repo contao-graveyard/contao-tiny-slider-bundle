@@ -1,13 +1,6 @@
 <?php
-/**
- * Contao Open Source CMS
- *
- * Copyright (c) 2015 Heimrich & Hannot GmbH
- *
- * @package tiny-slider
- * @author  Rico Kaltofen <r.kaltofen@heimrich-hannot.de>
- * @license http://www.gnu.org/licences/lgpl-3.0.html LGPL
- */
+
+declare(strict_types=1);
 
 $GLOBALS['TL_LANG']['CTE']['tiny-slider']                      = 'Tiny-Slider';
 $GLOBALS['TL_LANG']['CTE']['tiny-slider-gallery'][0]           = 'Image-Slider';

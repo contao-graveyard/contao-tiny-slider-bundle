@@ -1,5 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
+use HeimrichHannot\TinySliderBundle\DataContainer\TinySliderConfigContainer;
+
 /**
  * Fields
  */
@@ -14,8 +18,8 @@ $GLOBALS['TL_LANG']['tl_tiny_slider_config']['title_legend'] = 'Titel';
 /**
  * References
  */
-$GLOBALS['TL_LANG']['tl_tiny_slider_config']['reference']['type'][\HeimrichHannot\TinySliderBundle\DataContainer\TinySliderConfigContainer::TYPE_BASE]       = 'Basis-Konfiguration';
-$GLOBALS['TL_LANG']['tl_tiny_slider_config']['reference']['type'][\HeimrichHannot\TinySliderBundle\DataContainer\TinySliderConfigContainer::TYPE_RESPONSIVE] = 'Responsive-Konfiguration';
+$GLOBALS['TL_LANG']['tl_tiny_slider_config']['reference']['type'][TinySliderConfigContainer::TYPE_BASE]       = 'Basis-Konfiguration';
+$GLOBALS['TL_LANG']['tl_tiny_slider_config']['reference']['type'][TinySliderConfigContainer::TYPE_RESPONSIVE] = 'Responsive-Konfiguration';
 
 /**
  * Buttons

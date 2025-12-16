@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2022 Heimrich & Hannot GmbH
  *
@@ -14,12 +16,14 @@ use Contao\File;
 use Contao\FilesModel;
 use Contao\Frontend;
 use Contao\FrontendTemplate;
+use Contao\FrontendUser;
 use Contao\Model;
 use Contao\StringUtil;
 use Contao\System;
 use Contao\Validator;
 use HeimrichHannot\TinySliderBundle\Event\AfterGalleryGetImagesBodyEvent;
 use HeimrichHannot\TinySliderBundle\Model\TinySliderConfigModel;
+use Symfony\Component\HttpFoundation\Request;
 
 class Gallery extends Frontend
 {
@@ -64,26 +68,20 @@ class Gallery extends Frontend
     /**
      * Return an object property.
      *
-     * @param string
-     *
-     * @return mixed
+     * @param string $key
      */
+    #[\Override]
     public function __get($key)
     {
-        if (isset($this->data[$key])) {
-            return $this->data[$key];
-        }
-
-        return parent::__get($key);
+        return $this->data[$key] ?? parent::__get($key);
     }
 
     /**
      * Set an object property.
      *
-     * @param string
-     * @param mixed
+     * @param string $key
      */
-    public function __set($key, $value)
+    public function __set(string $key, mixed $value): void
     {
         $this->data[$key] = $value;
     }
@@ -91,11 +89,11 @@ class Gallery extends Frontend
     /**
      * Check whether a property is set.
      *
-     * @param string
+     * @param string $key
      *
      * @return bool
      */
-    public function __isset($key)
+    public function __isset(string $key)
     {
         return isset($this->data[$key]);
     }
@@ -106,12 +104,12 @@ class Gallery extends Frontend
         $objSettings = $objConfig;
 
         foreach ($arrData as $key => $value) {
-            if ('tinySlider' != substr($key, 0, 10)) {
+            if (!str_starts_with((string) $key, 'tinySlider')) {
                 continue;
             }
             $arrData = &$GLOBALS['TL_DCA']['tl_tinyslider_spread']['fields'][$key];
 
-            if ($arrData['eval']['multiple'] || 'tinySliderOrderSRC' == $key) {
+            if ($arrData['eval']['multiple'] || $key === 'tinySliderOrderSRC') {
                 $value = StringUtil::deserialize($value, true);
             }
             $objSettings->{$key} = $value;
@@ -133,19 +131,21 @@ class Gallery extends Frontend
         $auxDate = [];
         $files = $this->files;
 
-        if (null === $files) {
+        if ($files === null) {
             return '';
         }
 
         // Get all images
         while ($files->next()) {
             // Continue if the files has been processed or does not exist
-            if (isset($images[$files->path]) || !file_exists(TL_ROOT.'/'.$files->path)) {
+            if (isset($images[$files->path])) {
                 continue;
             }
-
+            if (!file_exists(System::getContainer()->getParameter('kernel.project_dir') . '/' . $files->path)) {
+                continue;
+            }
             // Single files
-            if ('file' == $files->type) {
+            if ($files->type === 'file') {
                 if (false === ($image = $this->prepareImage($files->current()))) {
                     continue;
                 }
@@ -157,18 +157,20 @@ class Gallery extends Frontend
             else {
                 $subFiles = System::getContainer()->get('contao.framework')->getAdapter(FilesModel::class)->findByPid($files->uuid);
 
-                if (null === $subFiles) {
+                if ($subFiles === null) {
                     continue;
                 }
 
                 while ($subFiles->next()) {
                     // Continue if the files has been processed or does not exist
-                    if (isset($images[$subFiles->path]) || !file_exists(TL_ROOT.'/'.$subFiles->path)) {
+                    if (isset($images[$subFiles->path])) {
                         continue;
                     }
-
+                    if (!file_exists(System::getContainer()->getParameter('kernel.project_dir') . '/' . $subFiles->path)) {
+                        continue;
+                    }
                     // Skip subfolders
-                    if ('folder' == $subFiles->type) {
+                    if ($subFiles->type === 'folder') {
                         continue;
                     }
 
@@ -184,43 +186,44 @@ class Gallery extends Frontend
         }
 
         // all files do not exist (maybe moved or deleted by FTP or else)
-        if (empty($images)) {
+        if ($images === []) {
             return '';
         }
 
         // Sort array
         switch ($this->tinySliderSortBy) {
             case 'name_asc':
-                uksort($images, 'basename_natcasecmp');
+                uksort($images, basename_natcasecmp(...));
 
                 break;
 
             case 'name_desc':
-                uksort($images, 'basename_natcasercmp');
+                uksort($images, basename_natcasercmp(...));
 
                 break;
 
             case 'date_asc':
-                array_multisort($images, \SORT_NUMERIC, $auxDate, \SORT_ASC);
+                array_multisort($images, SORT_NUMERIC, $auxDate, SORT_ASC);
 
                 break;
 
             case 'date_desc':
-                array_multisort($images, \SORT_NUMERIC, $auxDate, \SORT_DESC);
+                array_multisort($images, SORT_NUMERIC, $auxDate, SORT_DESC);
 
                 break;
 
-            case 'meta': // Backwards compatibility
+            case 'meta':
+            // Backwards compatibility
             case 'custom':
-                if ('' != $this->tinySliderOrderSRC) {
+                if ($this->tinySliderOrderSRC !== '') {
                     $tmp = StringUtil::deserialize($this->tinySliderOrderSRC);
 
                     if (!empty($tmp) && \is_array($tmp)) {
                         // Remove all values
                         $arrOrder = array_map(
-                            function () {
+                            static function (): void {
                             },
-                            array_flip($tmp)
+                            array_flip($tmp),
                         );
 
                         // Move the matching elements to their position in $arrOrder
@@ -232,7 +235,7 @@ class Gallery extends Frontend
                         }
 
                         // Append the left-over images at the end
-                        if (!empty($images)) {
+                        if ($images !== []) {
                             $arrOrder = array_merge($arrOrder, array_values($images));
                         }
 
@@ -261,14 +264,14 @@ class Gallery extends Frontend
         $total = \count($images);
         $limit = $total;
 
-        $intMaxWidth = (TL_MODE == 'BE') ? floor((640 / $total)) : (Config::get('maxImageWidth') > 0 ? floor((Config::get('maxImageWidth') / $total)) : null);
-        $strLightboxId = 'lightbox[lb'.$this->id.']';
+        $intMaxWidth = System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create('')) ? floor(640 / $total) : (Config::get('maxImageWidth') > 0 ? floor(Config::get('maxImageWidth') / $total) : null);
+        $strLightboxId = 'lightbox[lb' . $this->id . ']';
         $body = [];
 
         $strTemplate = 'tiny_slider_gallery_default';
 
         // Use a custom template
-        if (TL_MODE == 'FE' && '' != $this->tinySlidergalleryTpl) {
+        if (System::getContainer()->get('contao.routing.scope_matcher')->isFrontendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create('')) && $this->tinySlidergalleryTpl !== '') {
             $strTemplate = $this->tinySlidergalleryTpl;
         }
 
@@ -276,7 +279,7 @@ class Gallery extends Frontend
         $objTemplate->setData($this->data);
 
         $this->Template->setData($this->data);
-        $this->Template->class .= ' '.System::getContainer()->get(\HeimrichHannot\TinySliderBundle\Util\Config::class)->getCssClass($this->settings).' tiny-slider';
+        $this->Template->class .= ' ' . System::getContainer()->get(\HeimrichHannot\TinySliderBundle\Util\Config::class)->getCssClass($this->settings) . ' tiny-slider';
 
         for ($i = $offset; $i < $limit; ++$i) {
             $objImage = new \stdClass();
@@ -289,7 +292,7 @@ class Gallery extends Frontend
 
         $event = System::getContainer()->get('event_dispatcher')->dispatch(
             new AfterGalleryGetImagesBodyEvent($body, $images),
-            AfterGalleryGetImagesBodyEvent::NAME
+            AfterGalleryGetImagesBodyEvent::NAME,
         );
 
         $objTemplate->body = $event->getBody();
@@ -298,34 +301,37 @@ class Gallery extends Frontend
         return $objTemplate->parse();
     }
 
-    protected function getFiles()
+    protected function getFiles(): string|null
     {
         // Use the home directory of the current user as file source
-        if ($this->tinySliderUseHomeDir && FE_USER_LOGGED_IN) {
-            $this->import('FrontendUser', 'User');
+        if ($this->tinySliderUseHomeDir && System::getContainer()->get('security.helper')->isGranted('ROLE_MEMBER')) {
+            $this->import(FrontendUser::class, 'User');
 
             if ($this->User->assignDir && $this->User->homeDir) {
                 $this->tinySliderMultiSRC = [$this->User->homeDir];
             }
-        } else {
+        }
+        else {
             $this->tinySliderMultiSRC = StringUtil::deserialize($this->tinySliderMultiSRC);
         }
 
         // Return if there are no files
-        if (!\is_array($this->tinySliderMultiSRC) || empty($this->tinySliderMultiSRC)) {
+        if (!\is_array($this->tinySliderMultiSRC) || $this->tinySliderMultiSRC === []) {
             return '';
         }
 
         // Get the file entries from the database
         $this->files = System::getContainer()->get('contao.framework')->getAdapter(FilesModel::class)->findMultipleByUuids($this->tinySliderMultiSRC);
 
-        if (null === $this->files) {
+        if ($this->files === null) {
             if (!Validator::isUuid($this->tinySliderMultiSRC[0])) {
-                return '<p class="error">'.$GLOBALS['TL_LANG']['ERR']['version2format'].'</p>';
+                return '<p class="error">' . $GLOBALS['TL_LANG']['ERR']['version2format'] . '</p>';
             }
 
             return '';
         }
+
+        return null;
     }
 
     /**
@@ -333,7 +339,7 @@ class Gallery extends Frontend
      *
      * @return array|bool The image data as array for the image template, or false if invalid image
      */
-    protected function prepareImage(FilesModel $model)
+    protected function prepareImage(FilesModel $model): array|false
     {
         global $objPage;
 
@@ -346,11 +352,11 @@ class Gallery extends Frontend
         $arrMeta = $this->getMetaData($model->meta, $objPage->language);
 
         // Use the file name as title if none is given
-        if (!isset($arrMeta['title']) || '' == $arrMeta['title']) {
+        if (!isset($arrMeta['title']) || $arrMeta['title'] === '') {
             $arrMeta['title'] = StringUtil::specialchars($file->basename);
         }
 
-        $image = [
+        return [
             'id' => $model->id,
             'uuid' => $model->uuid,
             'name' => $file->basename,
@@ -362,7 +368,5 @@ class Gallery extends Frontend
             'caption' => $arrMeta['caption'] ?? '',
             'title' => $arrMeta['title'] ?? '',
         ];
-
-        return $image;
     }
 }

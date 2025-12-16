@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2021 Heimrich & Hannot GmbH
  *
@@ -10,6 +12,7 @@ namespace HeimrichHannot\TinySliderBundle\DataContainer;
 
 class TinySliderConfigContainer
 {
-    const TYPE_BASE = 'base';
-    const TYPE_RESPONSIVE = 'responsive';
+    public const TYPE_BASE = 'base';
+
+    public const TYPE_RESPONSIVE = 'responsive';
 }

@@ -1,15 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
+use Contao\DataContainer;
+use Contao\DC_Table;
+use HeimrichHannot\TinySliderBundle\DataContainer\TinySliderConfigContainer;
+
 /*
  * Copyright (c) 2022 Heimrich & Hannot GmbH
  *
  * @license LGPL-3.0-or-later
  */
-
 $GLOBALS['TL_DCA']['tl_tiny_slider_config'] = [
     // Config
     'config' => [
-        'dataContainer' => 'Table',
+        'dataContainer' => DC_Table::class,
         'enableVersioning' => true,
         'sql' => [
             'keys' => [
@@ -21,7 +26,7 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_config'] = [
     // List
     'list' => [
         'sorting' => [
-            'mode' => 2,
+            'mode' => DataContainer::MODE_SORTABLE,
             'panelLayout' => 'filter,sort;search,limit',
             'fields' => ['type'],
         ],
@@ -41,23 +46,23 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_config'] = [
             'edit' => [
                 'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_config']['edit'],
                 'href' => 'act=edit',
-                'icon' => 'edit.gif',
+                'icon' => 'edit.svg',
             ],
             'copy' => [
                 'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_config']['copy'],
                 'href' => 'act=copy',
-                'icon' => 'copy.gif',
+                'icon' => 'copy.svg',
             ],
             'delete' => [
                 'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_config']['delete'],
                 'href' => 'act=delete',
-                'icon' => 'delete.gif',
-                'attributes' => 'onclick="if(!confirm(\''.($GLOBALS['TL_LANG']['MSC']['deleteConfirm'] ?? null).'\'))return false;Backend.getScrollOffset()"',
+                'icon' => 'delete.svg',
+                'attributes' => 'onclick="if(!confirm(\'' . ($GLOBALS['TL_LANG']['MSC']['deleteConfirm'] ?? null) . '\'))return false;Backend.getScrollOffset()"',
             ],
             'show' => [
                 'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_config']['show'],
                 'href' => 'act=show',
-                'icon' => 'show.gif',
+                'icon' => 'show.svg',
             ],
         ],
     ],
@@ -81,26 +86,32 @@ $GLOBALS['TL_DCA']['tl_tiny_slider_config'] = [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_config']['type'],
             'exclude' => true,
             'search' => true,
-            'flag' => 12,
+            'flag' => DataContainer::SORT_DESC,
             'sorting' => true,
             'default' => 'base',
             'inputType' => 'select',
             'options' => [
-                \HeimrichHannot\TinySliderBundle\DataContainer\TinySliderConfigContainer::TYPE_BASE,
-                \HeimrichHannot\TinySliderBundle\DataContainer\TinySliderConfigContainer::TYPE_RESPONSIVE,
+                TinySliderConfigContainer::TYPE_BASE,
+                TinySliderConfigContainer::TYPE_RESPONSIVE,
             ],
             'reference' => &$GLOBALS['TL_LANG']['tl_tiny_slider_config']['reference']['type'],
-            'eval' => ['mandatory' => true, 'submitOnChange' => true],
+            'eval' => [
+                'mandatory' => true,
+                'submitOnChange' => true,
+            ],
             'sql' => "varchar(12) NOT NULL default ''",
         ],
         'title' => [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_config']['title'],
-            'flag' => 1,
+            'flag' => DataContainer::SORT_INITIAL_LETTER_ASC,
             'exclude' => true,
             'search' => true,
             'sorting' => true,
             'inputType' => 'text',
-            'eval' => ['mandatory' => true, 'maxlength' => 255],
+            'eval' => [
+                'mandatory' => true,
+                'maxlength' => 255,
+            ],
             'sql' => "varchar(255) NOT NULL default ''",
         ],
     ],

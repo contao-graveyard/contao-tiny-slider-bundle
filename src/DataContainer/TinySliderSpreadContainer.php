@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2021 Heimrich & Hannot GmbH
  *
@@ -13,20 +15,27 @@ use Contao\DataContainer;
 
 class TinySliderSpreadContainer
 {
-    const PALETTE_DEFAULT = 'default';
-    const PALETTE_PRESETCONFIG = 'presetConfig';
-    const PALETTE_GALLERY = 'gallery';
-    const PALETTE_CONTENT = 'tiny-slider';
-    const PALETTE_CONTENT_SLIDER_START = 'tiny-slider-content-start';
-    const PALETTE_CONTENT_SLIDER_END = 'tiny-slider-content-end';
-    const PALETTE_CONFIG_RESPONSIVE = 'responsive';
-    const PALETTE_CONFIG_BASE = 'flat';
+    public const PALETTE_DEFAULT = 'default';
+
+    public const PALETTE_PRESETCONFIG = 'presetConfig';
+
+    public const PALETTE_GALLERY = 'gallery';
+
+    public const PALETTE_CONTENT = 'tiny-slider';
+
+    public const PALETTE_CONTENT_SLIDER_START = 'tiny-slider-content-start';
+
+    public const PALETTE_CONTENT_SLIDER_END = 'tiny-slider-content-end';
+
+    public const PALETTE_CONFIG_RESPONSIVE = 'responsive';
+
+    public const PALETTE_CONFIG_BASE = 'flat';
 
     /**
      * @param DataContainer $dc
      */
     public function onTinySliderCustomTplOptionsCallback($dc)
     {
-        return Backend::getTemplateGroup('ce_'.$dc->activeRecord->type);
+        return Backend::getTemplateGroup('ce_' . $dc->activeRecord->type);
     }
 }

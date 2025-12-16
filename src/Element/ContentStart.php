@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2021 Heimrich & Hannot GmbH
  *
@@ -25,6 +27,7 @@ class ContentStart extends ContentElement
      */
     protected $strTemplate = 'ce_tiny_slider_content_start';
 
+    #[\Override]
     public function generate()
     {
         if (System::getContainer()->get(Utils::class)->container()->isBackend()) {
@@ -44,13 +47,13 @@ class ContentStart extends ContentElement
         /** @var TinySliderConfigModel $tinyConfigModel */
         $tinyConfigModel = $framework->getAdapter(TinySliderConfigModel::class);
 
-        if (null === ($config = $tinyConfigModel->findByPk($this->tinySliderConfig))) {
+        if (null === ($config = $tinyConfigModel->findById($this->tinySliderConfig))) {
             return '';
         }
 
         System::getContainer()->get(FrontendAssets::class)->addFrontendAssets();
 
-        $this->Template->class .= ' '.System::getContainer()->get(Config::class)->getCssClass($config);
+        $this->Template->class .= ' ' . System::getContainer()->get(Config::class)->getCssClass($config);
         $this->Template->attributes .= System::getContainer()->get(Config::class)->getAttributes($config);
 
         return $this->Template->parse();
@@ -59,7 +62,7 @@ class ContentStart extends ContentElement
     /**
      * Generate the content element.
      */
-    protected function compile()
+    protected function compile(): void
     {
     }
 }

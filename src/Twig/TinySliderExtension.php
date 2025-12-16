@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2021 Heimrich & Hannot GmbH
  *
@@ -10,6 +12,7 @@ namespace HeimrichHannot\TinySliderBundle\Twig;
 
 use HeimrichHannot\TinySliderBundle\Asset\FrontendAssets;
 use HeimrichHannot\TinySliderBundle\Util\Config;
+use Psr\Cache\InvalidArgumentException;
 use Symfony\Component\DependencyInjection\ContainerAwareInterface;
 use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 use Twig\Extension\AbstractExtension;
@@ -24,11 +27,12 @@ class TinySliderExtension extends AbstractExtension implements ContainerAwareInt
      *
      * @return array|TwigFilter[]
      */
+    #[\Override]
     public function getFilters()
     {
         return [
-            new TwigFilter('tiny_slider_wrapper_class', [$this, 'getWrapperClass']),
-            new TwigFilter('tiny_slider_container_attributes', [$this, 'getContainerAttributes']),
+            new TwigFilter('tiny_slider_wrapper_class', $this->getWrapperClass(...)),
+            new TwigFilter('tiny_slider_container_attributes', $this->getContainerAttributes(...)),
         ];
     }
 
@@ -39,7 +43,7 @@ class TinySliderExtension extends AbstractExtension implements ContainerAwareInt
      *
      * @return string Wrapper css class
      */
-    public function getWrapperClass(int $config = null): string
+    public function getWrapperClass(int|null $config = null): string
     {
         if (!$config) {
             return '';
@@ -53,11 +57,10 @@ class TinySliderExtension extends AbstractExtension implements ContainerAwareInt
     /**
      * Get tiny slider container data attributes for given tiny slider config.
      *
-     * @throws \Psr\Cache\InvalidArgumentException
-     *
-     * @return string Data attributes as string
+     * @return string                   Data attributes as string
+     * @throws InvalidArgumentException
      */
-    public function getContainerAttributes(int $config = null, string $containerSelector = '.tiny-slider-container'): string
+    public function getContainerAttributes(int|null $config = null, string $containerSelector = '.tiny-slider-container'): string
     {
         if (!$config) {
             return '';

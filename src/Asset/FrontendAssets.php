@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2022 Heimrich & Hannot GmbH
  *
@@ -24,9 +26,9 @@ class FrontendAssets implements ServiceSubscriberInterface
     }
 
     /**
-     * Setup the frontend assets needed for tiny slider bundle.
+     * Set up the frontend assets needed for tiny slider bundle.
      */
-    public function addFrontendAssets()
+    public function addFrontendAssets(): void
     {
         if (!$this->utils->container()->isFrontend()) {
             return;

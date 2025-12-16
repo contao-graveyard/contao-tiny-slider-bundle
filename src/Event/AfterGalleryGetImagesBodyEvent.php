@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2022 Heimrich & Hannot GmbH
  *
@@ -12,21 +14,12 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class AfterGalleryGetImagesBodyEvent extends Event
 {
-    const NAME = 'huh.tiny_slider.after_gallery_get_images_body_event';
+    public const NAME = 'huh.tiny_slider.after_gallery_get_images_body_event';
 
-    /**
-     * @var array
-     */
-    protected $body;
-    /**
-     * @var array
-     */
-    protected $images;
-
-    public function __construct(array $body, array $images)
-    {
-        $this->body = $body;
-        $this->images = $images;
+    public function __construct(
+        protected array $body,
+        protected array $images,
+    ) {
     }
 
     public function getBody(): array

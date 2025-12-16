@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2021 Heimrich & Hannot GmbH
  *
@@ -20,9 +22,11 @@ class LoadDataContainerListener
             case 'tl_reader_config_element':
             case 'tl_list_config_element':
                 $this->addConfigElementFields($table);
+
                 return;
             case 'tl_list_config':
                 $this->addListConfigDcaFields();
+
                 return;
         }
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2021 Heimrich & Hannot GmbH
  *
@@ -21,27 +23,16 @@ use Twig\Environment;
 class TinySliderConfigElementType implements ConfigElementTypeInterface
 {
     /**
-     * @var Config
-     */
-    protected $tsConfigUtil;
-    /**
      * @var TemplateUtil
      */
     protected $templateUtil;
-    /**
-     * @var Environment
-     */
-    private $twig;
-    /**
-     * @var FrontendAssets
-     */
-    private $frontendAssets;
 
-    public function __construct(Environment $twig, FrontendAssets $frontendAssets, Config $tsConfigUtil, TemplateUtil $templateUtil)
-    {
-        $this->twig = $twig;
-        $this->frontendAssets = $frontendAssets;
-        $this->tsConfigUtil = $tsConfigUtil;
+    public function __construct(
+        Environment $twig,
+        private readonly FrontendAssets $frontendAssets,
+        protected Config $tsConfigUtil,
+        TemplateUtil $templateUtil,
+    ) {
         $this->templateUtil = $templateUtil;
     }
 
@@ -59,8 +50,8 @@ class TinySliderConfigElementType implements ConfigElementTypeInterface
     public function getPalette(string $prependPalette, string $appendPalette): string
     {
         return $prependPalette
-            .'{config_legend},tinySliderConfig,imageSelectorField,imageField,tinySliderSortBy,orderField,imgSize;'
-            .$appendPalette;
+            . '{config_legend},tinySliderConfig,imageSelectorField,imageField,tinySliderSortBy,orderField,imgSize;'
+            . $appendPalette;
     }
 
     public function applyConfiguration(ConfigElementData $configElementData): ConfigElementResult
@@ -68,12 +59,14 @@ class TinySliderConfigElementType implements ConfigElementTypeInterface
         $configuration = $configElementData->getConfiguration();
         $item = $configElementData->getItemData();
 
-        if (!$configuration->tinySliderConfig || !($tinySliderConfig = TinySliderConfigModel::findByPk($configuration->tinySliderConfig))) {
+        if (!$configuration->tinySliderConfig || !($tinySliderConfig = TinySliderConfigModel::findById($configuration->tinySliderConfig))) {
             return new ConfigElementResult(ConfigElementResult::TYPE_NONE, null);
         }
 
-        if (($imageSelectorField = $configuration->imageSelectorField) && !$item[$imageSelectorField] ||
-            !($imageField = $configuration->imageField) || !$item[$imageField]) {
+        if (
+            ($imageSelectorField = $configuration->imageSelectorField) && !$item[$imageSelectorField]
+            || !($imageField = $configuration->imageField) || !$item[$imageField]
+        ) {
             return new ConfigElementResult(ConfigElementResult::TYPE_NONE, null);
         }
 
@@ -92,13 +85,15 @@ class TinySliderConfigElementType implements ConfigElementTypeInterface
         if ($configuration->orderField && ($item[$configuration->orderField] ?? false)) {
             $config['tinySliderOrderSRC'] = $item[$configuration->orderField];
             $config['tinySliderSortBy'] = 'custom';
-        } else {
+        }
+        else {
             $config['tinySliderSortBy'] = $configuration->tinySliderSortBy;
         }
 
         if ($configuration->imgSize) {
             $config['tinySliderSize'] = $configuration->imgSize;
-        } else {
+        }
+        else {
             $config['tinySliderSize'] = $item['tinySliderSize'];
         }
 

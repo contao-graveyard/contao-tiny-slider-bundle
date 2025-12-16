@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2022 Heimrich & Hannot GmbH
  *
@@ -13,11 +15,14 @@ use Contao\StringUtil;
 
 class Dca
 {
-    public function getPaletteFields($strPalette, $dc, $table = 'tl_tiny_slider_spread', $type = 'palettes')
+    /**
+     * @return mixed[]
+     */
+    public function getPaletteFields($strPalette, array $dc, $table = 'tl_tiny_slider_spread', $type = 'palettes'): array
     {
         Controller::loadDataContainer($table);
 
-        $boxes = StringUtil::trimsplit(';', ($GLOBALS['TL_DCA'][$table][$type][$strPalette] ?? null));
+        $boxes = StringUtil::trimsplit(';', $GLOBALS['TL_DCA'][$table][$type][$strPalette] ?? null);
 
         $arrFields = [];
 
@@ -27,29 +32,30 @@ class Dca
                 $boxes[$k] = StringUtil::trimsplit(',', $v);
 
                 foreach ($boxes[$k] as $kk => $vv) {
-                    if (preg_match('/^\[.*\]$/', $vv)) {
+                    if (preg_match('/^\[.*\]$/', (string) $vv)) {
                         ++$eCount;
 
                         continue;
                     }
 
-                    if (preg_match('/^\{.*\}$/', $vv)) {
+                    if (preg_match('/^\{.*\}$/', (string) $vv)) {
                         unset($boxes[$k][$kk]);
-                    } else {
+                    }
+                    else {
                         if (isset($GLOBALS['TL_DCA'][$table]['fields'][$vv])) {
                             $arrField = $GLOBALS['TL_DCA'][$table]['fields'][$vv];
-                        } else {
-                            if (isset($dc['fields'][$vv])) {
-                                $arrField = $dc['fields'][$vv];
-                            } else {
-                                continue;
-                            }
+                        }
+                        elseif (isset($dc['fields'][$vv])) {
+                            $arrField = $dc['fields'][$vv];
+                        }
+                        else {
+                            continue;
                         }
 
                         $arrFields[$vv] = $arrField;
 
                         // orderSRC support
-                        if (isset($arrField['eval']['orderField']) && isset($GLOBALS['TL_DCA'][$table]['fields'][$arrField['eval']['orderField']])) {
+                        if (isset($arrField['eval']['orderField'], $GLOBALS['TL_DCA'][$table]['fields'][$arrField['eval']['orderField']])) {
                             $arrFields[$arrField['eval']['orderField']] = $GLOBALS['TL_DCA'][$table]['fields'][$arrField['eval']['orderField']];
                         }
                     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2022 Heimrich & Hannot GmbH
  *
@@ -19,23 +21,29 @@ class DcaFieldGenerator
             'options_callback' => ['huh.tiny_slider.backend.tiny_slider_spread', 'getBaseConfigurations'],
             'wizard' => [['huh.tiny_slider.backend.tiny_slider_spread', 'editTinySliderConfig']],
             'filter' => true,
-            'eval' => ['tl_class' => 'w50', 'mandatory' => true],
+            'eval' => [
+                'tl_class' => 'w50',
+                'mandatory' => true,
+            ],
             'sql' => "int(10) unsigned NOT NULL default '0'",
         ];
     }
 
-    public static function addAddTinySliderCheckbox(array &$dca)
+    public static function addAddTinySliderCheckbox(array &$dca): void
     {
         $dca['fields']['addTinySlider'] = [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['addTinySlider'],
             'exclude' => true,
             'inputType' => 'checkbox',
-            'eval' => ['tl_class' => 'w50 clr', 'submitOnChange' => true],
+            'eval' => [
+                'tl_class' => 'w50 clr',
+                'submitOnChange' => true,
+            ],
             'sql' => "char(1) NOT NULL default ''",
         ];
     }
 
-    public static function addTinySliderSortBySelect(array &$dca)
+    public static function addTinySliderSortBySelect(array &$dca): void
     {
         $dca['fields']['tinySliderSortBy'] = [
             'label' => &$GLOBALS['TL_LANG']['tl_tiny_slider_spread']['tinySliderSortBy'],
@@ -43,7 +51,10 @@ class DcaFieldGenerator
             'inputType' => 'select',
             'options' => ['custom', 'name_asc', 'name_desc', 'date_asc', 'date_desc', 'random'],
             'reference' => &$GLOBALS['TL_LANG']['tl_content'],
-            'eval' => ['tl_class' => 'w50', 'mandatory' => true],
+            'eval' => [
+                'tl_class' => 'w50',
+                'mandatory' => true,
+            ],
             'sql' => "varchar(32) NOT NULL default ''",
         ];
     }

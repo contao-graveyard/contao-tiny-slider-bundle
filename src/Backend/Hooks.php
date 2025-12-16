@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (c) 2022 Heimrich & Hannot GmbH
  *
@@ -13,7 +15,7 @@ use Contao\System;
 
 class Hooks extends Controller
 {
-    private static $strSpreadDca = 'tl_tiny_slider_spread';
+    private static string $strSpreadDca = 'tl_tiny_slider_spread';
 
     /**
      * Spread Fields to existing DataContainers.
@@ -22,30 +24,30 @@ class Hooks extends Controller
      *
      * @return bool false if Datacontainer not supported
      */
-    public function loadDataContainerHook($strName)
+    public function loadDataContainerHook($strName): bool|null
     {
-        Controller::loadDataContainer(static::$strSpreadDca);
+        Controller::loadDataContainer(self::$strSpreadDca);
 
         if (!\is_array($GLOBALS['TL_TINY_SLIDER']['SUPPORTED']) || !\in_array($strName, array_keys($GLOBALS['TL_TINY_SLIDER']['SUPPORTED']), true)) {
             return false;
         }
 
-        if (!\is_array($GLOBALS['TL_DCA'][static::$strSpreadDca]['fields'])) {
-            $GLOBALS['TL_DCA'][static::$strSpreadDca]['fields'] = [];
+        if (!\is_array($GLOBALS['TL_DCA'][self::$strSpreadDca]['fields'])) {
+            $GLOBALS['TL_DCA'][self::$strSpreadDca]['fields'] = [];
         }
 
         $dc = &$GLOBALS['TL_DCA'][$strName];
 
-        if (null === $dc) {
-            return;
+        if ($dc === null) {
+            return null;
         }
 
-        if (isset($dc['config']['ctable']) && \is_array($dc['config']['ctable']) && \in_array('tl_content', $dc['config']['ctable'])) {
+        if (isset($dc['config']['ctable']) && \is_array($dc['config']['ctable']) && \in_array('tl_content', $dc['config']['ctable'], true)) {
             Controller::loadDataContainer('tl_content');
         }
 
         foreach ($GLOBALS['TL_TINY_SLIDER']['SUPPORTED'][$strName] as $strPalette => $replace) {
-            preg_match_all('#\[\[(?P<placeholder>.+)\]\]#', $replace, $matches);
+            preg_match_all('#\[\[(?P<placeholder>.+)\]\]#', (string) $replace, $matches);
 
             if (!isset($matches['placeholder'][0])) {
                 continue;
@@ -64,15 +66,15 @@ class Hooks extends Controller
                 $replacePaletteName = $replacePaletteNameConstant;
             }
 
-            $pos = strpos($replace, '[['.$placeholder.']]');
-            $search = str_replace('[['.$placeholder.']]', '', $replace);
+            $pos = strpos((string) $replace, '[[' . $placeholder . ']]');
+            $search = str_replace('[[' . $placeholder . ']]', '', $replace);
 
             // prepend config palette
             if ($pos < 1) {
-                $replace = ($GLOBALS['TL_DCA'][static::$strSpreadDca]['palettes'][$replacePaletteName] ?? null).$search;
+                $replace = ($GLOBALS['TL_DCA'][self::$strSpreadDca]['palettes'][$replacePaletteName] ?? null) . $search;
             } // append config palette
             else {
-                $replace = $search.$GLOBALS['TL_DCA'][static::$strSpreadDca]['palettes'][$replacePaletteName];
+                $replace = $search . $GLOBALS['TL_DCA'][self::$strSpreadDca]['palettes'][$replacePaletteName];
             }
 
             $arrFields = System::getContainer()->get('huh.tiny_slider.util.dca')->getPaletteFields($replacePaletteName, $dc);
@@ -83,46 +85,51 @@ class Hooks extends Controller
             // create palette if not existing
             if (!isset($dc['palettes'][$strPalette])) {
                 $dc['palettes'][$strPalette] = $replace;
-            } else {
+            }
+            else {
                 // do not replace multiple times
-                if (!$replace || false !== strpos($dc['palettes'][$strPalette], $replace)) {
+                if (!$replace) {
                     continue;
                 }
-
+                if (str_contains((string) $dc['palettes'][$strPalette], $replace)) {
+                    continue;
+                }
                 $dc['palettes'][$strPalette] = str_replace($search, $replace, $dc['palettes'][$strPalette]);
             }
 
-            if (!\is_array($GLOBALS['TL_DCA'][static::$strSpreadDca]['palettes']['__selector__'])) {
-                $GLOBALS['TL_DCA'][static::$strSpreadDca]['palettes']['__selector__'] = [];
+            if (!\is_array($GLOBALS['TL_DCA'][self::$strSpreadDca]['palettes']['__selector__'])) {
+                $GLOBALS['TL_DCA'][self::$strSpreadDca]['palettes']['__selector__'] = [];
             }
 
             // inject subplattes & selectors
-            $arrSelectors = array_intersect($GLOBALS['TL_DCA'][static::$strSpreadDca]['palettes']['__selector__'], $arrFieldKeys);
+            $arrSelectors = array_intersect($GLOBALS['TL_DCA'][self::$strSpreadDca]['palettes']['__selector__'], $arrFieldKeys);
 
-            if (!empty($arrSelectors)) {
+            if ($arrSelectors !== []) {
                 $dc['palettes']['__selector__'] = array_merge(\is_array($dc['palettes']['__selector__']) ? $dc['palettes']['__selector__'] : [], $arrSelectors);
 
                 foreach ($arrSelectors as $key) {
                     $arrFields = array_merge($arrFields, System::getContainer()->get('huh.tiny_slider.util.dca')->getPaletteFields($key, $dc, 'tl_tiny_slider_spread', 'subpalettes'));
                 }
 
-                $dc['subpalettes'] = array_merge(\is_array($dc['subpalettes']) ? $dc['subpalettes'] : [], $GLOBALS['TL_DCA'][static::$strSpreadDca]['subpalettes']);
+                $dc['subpalettes'] = array_merge(\is_array($dc['subpalettes']) ? $dc['subpalettes'] : [], $GLOBALS['TL_DCA'][self::$strSpreadDca]['subpalettes']);
             }
 
             if (!\is_array($arrFields)) {
-                return;
+                return null;
             }
 
             // inject fields
-            $dc['fields'] = array_merge($arrFields, (\is_array($dc['fields']) ? $dc['fields'] : []));
+            $dc['fields'] = array_merge($arrFields, \is_array($dc['fields']) ? $dc['fields'] : []);
         }
 
-        Controller::loadLanguageFile(static::$strSpreadDca);
+        Controller::loadLanguageFile(self::$strSpreadDca);
         Controller::loadLanguageFile($strName);
 
         // add language to TL_LANG palette
-        if (\is_array($GLOBALS['TL_LANG'][static::$strSpreadDca])) {
-            $GLOBALS['TL_LANG'][$strName] = array_merge(\is_array($GLOBALS['TL_LANG'][$strName]) ? $GLOBALS['TL_LANG'][$strName] : [], $GLOBALS['TL_LANG'][static::$strSpreadDca]);
+        if (\is_array($GLOBALS['TL_LANG'][self::$strSpreadDca])) {
+            $GLOBALS['TL_LANG'][$strName] = array_merge(\is_array($GLOBALS['TL_LANG'][$strName]) ? $GLOBALS['TL_LANG'][$strName] : [], $GLOBALS['TL_LANG'][self::$strSpreadDca]);
         }
+
+        return null;
     }
 }
