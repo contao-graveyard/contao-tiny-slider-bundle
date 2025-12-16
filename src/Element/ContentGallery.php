@@ -35,7 +35,9 @@ class ContentGallery extends \Contao\ContentGallery
     public function generate()
     {
         // show gallery instead of tidy slider in backend mode
-        if (System::getContainer()->get(Utils::class)->container()->isBackend()) {
+        $request = System::getContainer()->get('request_stack')->getCurrentRequest();
+
+        if ($request && System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest($request)) {
             return parent::generate();
         }
 

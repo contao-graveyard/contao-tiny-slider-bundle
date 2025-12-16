@@ -28,7 +28,9 @@ class ContentStop extends ContentElement
      */
     protected function compile(): void
     {
-        if (System::getContainer()->get('huh.utils.container')->isBackend()) {
+        $request = System::getContainer()->get('request_stack')->getCurrentRequest();
+
+        if ($request && System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest($request)) {
             $this->strTemplate = 'be_wildcard';
             $this->Template = new BackendTemplate($this->strTemplate);
         }

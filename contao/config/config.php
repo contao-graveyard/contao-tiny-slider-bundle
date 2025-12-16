@@ -84,7 +84,9 @@ ArrayUtil::arrayInsert($GLOBALS['TL_CTE'], 3, [
 /*
  * Assets
  */
-if (System::getContainer()->get('huh.utils.container')->isFrontend()) {
+$request = System::getContainer()->get('request_stack')->getCurrentRequest();
+
+if ($request && System::getContainer()->get('contao.routing.scope_matcher')->isFrontendRequest($request)) {
     $GLOBALS['TL_CSS']['tiny-slider'] = 'assets/tiny-slider/tiny-slider/dist/tiny-slider.css|static';
     $GLOBALS['TL_JAVASCRIPT']['tiny-slider'] = 'assets/tiny-slider/tiny-slider/dist/min/tiny-slider.js|static';
     $GLOBALS['TL_JAVASCRIPT']['contao-tiny-slider-bundle'] = 'bundles/contaotinyslider/js/contao-tiny-slider-bundle.js|static';

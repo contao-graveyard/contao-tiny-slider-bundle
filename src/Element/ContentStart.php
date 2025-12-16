@@ -30,7 +30,9 @@ class ContentStart extends ContentElement
     #[\Override]
     public function generate()
     {
-        if (System::getContainer()->get(Utils::class)->container()->isBackend()) {
+        $request = System::getContainer()->get('request_stack')->getCurrentRequest();
+
+        if ($request && System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest($request)) {
             $this->strTemplate = 'be_wildcard';
             $this->Template = new BackendTemplate($this->strTemplate);
             $this->Template->title = $this->headline;
