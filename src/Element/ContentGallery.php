@@ -60,14 +60,14 @@ class ContentGallery extends \Contao\ContentGallery
         System::getContainer()->get(FrontendAssets::class)->addFrontendAssets();
 
         // Map content fields to tiny slider fields
-        $this->arrData['tinySliderMultiSRC'] = $this->arrData['multiSRC'];
-        $this->arrData['tinySliderOrderSRC'] = $this->arrData['orderSRC'];
-        $this->arrData['tinySliderSortBy'] = $this->arrData['sortBy'];
-        $this->arrData['tinySliderUseHomeDir'] = $this->arrData['useHomeDir'];
-        $this->arrData['tinySliderSize'] = $this->arrData['size'];
-        $this->arrData['tinySliderFullsize'] = $this->arrData['fullsize'];
-        $this->arrData['tinySliderNumberOfItems'] = $this->arrData['numberOfItems'];
-        $this->arrData['tinySliderCustomTpl'] = $this->arrData['customTpl'];
+        $this->arrData['tinySliderMultiSRC'] = $this->arrData['multiSRC'] ?? '';
+        $this->arrData['tinySliderOrderSRC'] = $this->arrData['orderSRC'] ?? '';;
+        $this->arrData['tinySliderSortBy'] = $this->arrData['sortBy'] ?? '';;
+        $this->arrData['tinySliderUseHomeDir'] = $this->arrData['useHomeDir'] ?? '';;
+        $this->arrData['tinySliderSize'] = $this->arrData['size'] ?? '';;
+        $this->arrData['tinySliderFullsize'] = $this->arrData['fullsize'] ?? '';;
+        $this->arrData['tinySliderNumberOfItems'] = $this->arrData['numberOfItems'] ?? '';;
+        $this->arrData['tinySliderCustomTpl'] = $this->arrData['customTpl'] ?? '';;
 
         $gallery = new Gallery(System::getContainer()->get(Config::class)->createSettings($this->arrData, $config));
 
