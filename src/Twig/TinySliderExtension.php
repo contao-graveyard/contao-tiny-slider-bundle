@@ -13,15 +13,14 @@ namespace HeimrichHannot\TinySliderBundle\Twig;
 use HeimrichHannot\TinySliderBundle\Asset\FrontendAssets;
 use HeimrichHannot\TinySliderBundle\Util\Config;
 use Psr\Cache\InvalidArgumentException;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 
-class TinySliderExtension extends AbstractExtension implements ContainerAwareInterface
+class TinySliderExtension extends AbstractExtension
 {
-    // ToDo: Deprecated since Sf 6
-    use ContainerAwareTrait;
+    public function __construct(private readonly ContainerInterface $container)
+    {}
 
     /**
      * Get list of twig filters.
