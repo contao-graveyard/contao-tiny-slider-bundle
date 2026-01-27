@@ -265,29 +265,44 @@ class Gallery extends Frontend
         $limit = $total;
 
         $intMaxWidth = System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create('')) ? floor(640 / $total) : (Config::get('maxImageWidth') > 0 ? floor(Config::get('maxImageWidth') / $total) : null);
-        $strLightboxId = 'lightbox[lb' . $this->id . ']';
         $body = [];
 
         $strTemplate = 'tiny_slider_gallery_default';
 
-        // Use a custom template
-        if (System::getContainer()->get('contao.routing.scope_matcher')->isFrontendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create('')) && $this->tinySlidergalleryTpl !== '') {
-            $strTemplate = $this->tinySlidergalleryTpl;
+        // Custom template
+        if (!empty($this->tinySlidergalleryTpl)) {
+            $request = System::getContainer()->get('request_stack')->getCurrentRequest();
+
+            if ($request && System::getContainer()->get('contao.routing.scope_matcher')->isFrontendRequest($request)) {
+                $strTemplate = $this->tinySlidergalleryTpl;
+            }
         }
 
         $objTemplate = new FrontendTemplate($strTemplate);
+
         $objTemplate->setData($this->data);
 
         $this->Template->setData($this->data);
         $this->Template->class .= ' ' . System::getContainer()->get(\HeimrichHannot\TinySliderBundle\Util\Config::class)->getCssClass($this->settings) . ' tiny-slider';
 
+        $figureBuilder = System::getContainer()
+            ->get('contao.image.studio')
+            ->createFigureBuilder()
+            ->setSize($this->tinySliderSize ?? $intMaxWidth)
+            ->setLightboxGroupIdentifier('lightbox[lb' . $this->id . ']')
+            ->enableLightbox((bool) $this->tinySliderFullsize)
+        ;
+
         for ($i = $offset; $i < $limit; ++$i) {
-            $objImage = new \stdClass();
-            $images[$i]['size'] = $this->tinySliderSize;
-            $images[$i]['fullsize'] = $this->tinySliderFullsize;
-            Controller::addImageToTemplate($objImage, $images[$i], $intMaxWidth, $strLightboxId, $images[$i]['model']);
-            $objImage->model = $images[$i]['model'];
-            $body[$i] = $objImage;
+            $figure = $figureBuilder
+                ->fromFilesModel($images[$i]['model'])
+                ->build()
+            ;
+
+            $imageTemplate = new FrontendTemplate('image');
+            $figure->applyLegacyTemplateData($imageTemplate);
+
+            $body[$i] = $imageTemplate->parse();
         }
 
         $event = System::getContainer()->get('event_dispatcher')->dispatch(
@@ -363,7 +378,7 @@ class Gallery extends Frontend
             'file' => $file,
             'model' => $model,
             'singleSRC' => $model->path,
-            'alt' => version_compare(VERSION, '4.0', '<') ? $arrMeta['title'] : $arrMeta['alt'] ?? '',
+            'alt' => $arrMeta['alt'] ?? '',
             'imageUrl' => $arrMeta['link'] ?? '',
             'caption' => $arrMeta['caption'] ?? '',
             'title' => $arrMeta['title'] ?? '',
