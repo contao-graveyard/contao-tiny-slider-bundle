@@ -51,7 +51,7 @@ class Dca
 
                         $arrFields[$vv] = $arrField;
 
-                        // orderSRC support
+                        // orderSRC support // ToDo: Drop (Not supported in C5 anymore)
                         if (isset($arrField['eval']['orderField'], $GLOBALS['TL_DCA'][$table]['fields'][$arrField['eval']['orderField']])) {
                             $arrFields[$arrField['eval']['orderField']] = $GLOBALS['TL_DCA'][$table]['fields'][$arrField['eval']['orderField']];
                         }
